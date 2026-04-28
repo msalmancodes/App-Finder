@@ -1,0 +1,25 @@
+[project]
+name = "app-finder"
+version = "0.1.0"
+description = "Automated job scraper & application tracker for Jobright.ai and LinkedIn"
+readme = "README.md"
+authors = [
+    { name = "msas001", email = "24100062@lums.edu.pk" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "playwright>=1.52.0",
+    "notion-client>=3.0.0",
+    "pydantic>=2.11.0",
+    "pyyaml>=6.0.2",
+    "pdfplumber>=0.11.0",
+    "python-dotenv>=1.1.0",
+    "rapidfuzz>=3.12.0",
+]
+
+[project.scripts]
+app-finder = "app_finder.main:cli"
+
+[build-system]
+requires = ["uv_build>=0.11.8,<0.12.0"]
+build-backend = "uv_build"

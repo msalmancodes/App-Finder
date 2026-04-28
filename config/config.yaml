@@ -1,0 +1,36 @@
+search:
+  roles:
+  - AI Engineer
+  - ML Engineer
+  - Machine Learning Engineer
+  - Data Scientist
+  - Software Engineer
+  - Applied Scientist
+  locations:
+  - Remote
+  - United States
+  experience_level: mid
+filters:
+  exclude_companies: []
+  min_salary: 0
+  remote_only: false
+relevance:
+  resume_path: data/Muhammad_Salman_Resume copy.pdf
+  min_score: 0.5  # Drop jobs below this score (0.0 - 1.0) before pushing to Notion
+  keywords:
+  - LLM
+  - transformers
+  - PyTorch
+  - TensorFlow
+  - RAG
+  - fine-tuning
+  - MLOps
+  - NLP
+  - computer vision
+  - deep learning
+  - machine learning
+  - generative AI
+  - Python
+  - data pipeline
+notion:
+  database_id: ea98fd54-3bc5-41b5-a804-e8768a08da22

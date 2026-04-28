@@ -1,0 +1,68 @@
+name: Job Scraper
+
+on:
+  schedule:
+    # Runs at 8am, 1pm, 6pm UTC (adjust to your timezone)
+    - cron: "0 8 * * *"
+    - cron: "0 13 * * *"
+    - cron: "0 18 * * *"
+  workflow_dispatch: # Allow manual trigger
+
+jobs:
+  scrape:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v6
+
+      - name: Install dependencies
+        run: uv sync
+
+      - name: Install Playwright browser
+        run: uv run playwright install chromium --with-deps
+
+      - name: Restore browser cookies
+        env:
+          JOBRIGHT_COOKIES: ${{ secrets.JOBRIGHT_COOKIES }}
+          LINKEDIN_COOKIES: ${{ secrets.LINKEDIN_COOKIES }}
+        run: |
+          mkdir -p data/browser_state
+          if [ -n "$JOBRIGHT_COOKIES" ]; then
+            echo "$JOBRIGHT_COOKIES" > data/browser_state/jobright_state.json
+          fi
+          if [ -n "$LINKEDIN_COOKIES" ]; then
+            echo "$LINKEDIN_COOKIES" > data/browser_state/linkedin_state.json
+          fi
+
+      - name: Create .env
+        env:
+          JOBRIGHT_EMAIL: ${{ secrets.JOBRIGHT_EMAIL }}
+          JOBRIGHT_PASSWORD: ${{ secrets.JOBRIGHT_PASSWORD }}
+          LINKEDIN_EMAIL: ${{ secrets.LINKEDIN_EMAIL }}
+          LINKEDIN_PASSWORD: ${{ secrets.LINKEDIN_PASSWORD }}
+          NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
+          NOTION_PARENT_PAGE_ID: ${{ secrets.NOTION_PARENT_PAGE_ID }}
+        run: |
+          cat > config/.env << EOF
+          JOBRIGHT_EMAIL=$JOBRIGHT_EMAIL
+          JOBRIGHT_PASSWORD=$JOBRIGHT_PASSWORD
+          LINKEDIN_EMAIL=$LINKEDIN_EMAIL
+          LINKEDIN_PASSWORD=$LINKEDIN_PASSWORD
+          NOTION_TOKEN=$NOTION_TOKEN
+          NOTION_PARENT_PAGE_ID=$NOTION_PARENT_PAGE_ID
+          EOF
+
+      - name: Run scraper
+        run: uv run app-finder
+
+      - name: Upload updated cookies
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: browser-state
+          path: data/browser_state/
+          retention-days: 7
